@@ -59,10 +59,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Edge = Color.White.copy(alpha = 0.50f)
+private val Edge = Color.White.copy(alpha = 0.12f)
 private val Badge = Color(0xFF38BDF8)
 private val GlassBrush = Brush.linearGradient(
-    listOf(Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.02f))
+    listOf(Color.White.copy(alpha = 0.07f), Color.White.copy(alpha = 0.03f))
 )
 
 class MainActivity : ComponentActivity() {
@@ -71,7 +71,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = Badge)) {
-                Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF02040C)) {
+                Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF000000)) {
                     LiquidGlassScreen()
                 }
             }
@@ -86,10 +86,15 @@ private fun LiquidGlassScreen() {
             .fillMaxSize()
             .background(
                 Brush.linearGradient(
-                    listOf(Color(0xFF0A1030), Color(0xFF02040C), Color(0xFF010104))
+                    listOf(Color(0xFF070708), Color(0xFF000000), Color(0xFF000000))
                 )
             )
     ) {
+        // Soft purple light spots bleeding through the translucent cards (Salt Player style)
+        Box(Modifier.size(280.dp).align(Alignment.TopCenter).offset(y = 90.dp)
+            .background(Brush.radialGradient(listOf(Color(0xFF6D5BD0).copy(alpha = .16f), Color.Transparent)), CircleShape))
+        Box(Modifier.size(240.dp).align(Alignment.CenterStart).offset(x = (-60).dp, y = 40.dp)
+            .background(Brush.radialGradient(listOf(Color(0xFF6D5BD0).copy(alpha = .12f), Color.Transparent)), CircleShape))
         GlassBubble3D()
         // Iridescent floor pool
         Box(Modifier.size(width = 340.dp, height = 90.dp).align(Alignment.BottomCenter).offset(y = (-70).dp)
@@ -228,7 +233,7 @@ private fun GlassBubble3D() {
         // Soft blue halo
         drawCircle(
             brush = Brush.radialGradient(
-                listOf(Color(0xFF2F6BFF).copy(alpha = .28f), Color.Transparent),
+                listOf(Color(0xFF6D5BD0).copy(alpha = .14f), Color.Transparent),
                 center = center, radius = radius * 1.35f
             ), radius = radius * 1.35f, center = center
         )
