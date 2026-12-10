@@ -48,7 +48,7 @@ import androidx.compose.ui.unit.sp
 private val Edge = Color.White.copy(alpha = 0.50f)
 private val Badge = Color(0xFF38BDF8)
 private val GlassBrush = Brush.linearGradient(
-    listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.05f))
+    listOf(Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.02f))
 )
 
 class MainActivity : ComponentActivity() {
