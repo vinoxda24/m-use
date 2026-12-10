@@ -84,7 +84,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = Badge)) {
-                Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF000000)) {
+                Surface(modifier = Modifier.fillMaxSize(), color = Color.Transparent) {
                     CompositionLocalProvider(LocalTextStyle provides TextStyle(fontFamily = NeueEinstellung)) {
                         LiquidGlassScreen()
                     }
@@ -99,11 +99,10 @@ private fun LiquidGlassScreen() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.linearGradient(
-                    listOf(Color(0xFF070708), Color(0xFF000000), Color(0xFF000000))
-                )
-            )
+            // Lapisan paling bawah: wallpaper HP (windowShowWallpaper).
+            // Di atasnya scrim gelap tipis biar teks tetap kebaca,
+            // lalu cahaya dinamis + glass.
+            .background(Color.Black.copy(alpha = 0.20f))
     ) {
         val transition = rememberInfiniteTransition(label = "salt-glass")
         val phase by transition.animateFloat(0f, (Math.PI * 2).toFloat(),
