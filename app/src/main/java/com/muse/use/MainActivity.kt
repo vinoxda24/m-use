@@ -138,9 +138,9 @@ private fun LiquidGlassScreen() {
         modifier = Modifier
             .fillMaxSize()
             // Lapisan paling bawah: wallpaper HP (windowShowWallpaper).
-            // Di atasnya scrim gelap tipis biar teks tetap kebaca,
+            // Di atasnya scrim gelap lebih pekat biar teks tetap kebaca,
             // lalu cahaya dinamis + glass.
-            .background(Color.Black.copy(alpha = 0.20f))
+            .background(Color.Black.copy(alpha = 0.45f))
     ) {
         val transition = rememberInfiniteTransition(label = "salt-glass")
         val phase by transition.animateFloat(0f, (Math.PI * 2).toFloat(),
@@ -167,7 +167,7 @@ private fun LiquidGlassScreen() {
                     ) {
                         Box(Modifier.weight(1f)) {
                             if (query.isEmpty()) {
-                                Text("Cari akun…", color = Color.White.copy(alpha = .55f), fontSize = 15.sp)
+                                Text("Cari akun…", color = Color.White.copy(alpha = .72f), fontSize = 15.sp)
                             }
                             BasicTextField(
                                 value = query,
@@ -216,14 +216,14 @@ private fun LiquidGlassScreen() {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(Icons.Filled.Home, null, tint = Badge)
-            Icon(Icons.Filled.Person, null, tint = Color.White.copy(alpha = .75f))
+            Icon(Icons.Filled.Person, null, tint = Color.White.copy(alpha = .92f))
             Box(Modifier.size(46.dp).clip(CircleShape)
                 .background(Brush.linearGradient(listOf(Color(0xFF38BDF8), Color(0xFF818CF8)))),
                 contentAlignment = Alignment.Center) {
                 Icon(Icons.Filled.Add, null, tint = Color.White)
             }
-            Icon(Icons.Filled.Search, null, tint = Color.White.copy(alpha = .75f))
-            Icon(Icons.Filled.Settings, null, tint = Color.White.copy(alpha = .75f))
+            Icon(Icons.Filled.Search, null, tint = Color.White.copy(alpha = .92f))
+            Icon(Icons.Filled.Settings, null, tint = Color.White.copy(alpha = .92f))
         }
     }
 }
@@ -247,7 +247,7 @@ private fun AccountCard(name: String, status: String, color: Color, phase: Float
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-            Text(status, color = Color.White.copy(alpha = .62f), fontSize = 13.sp)
+            Text(status, color = Color.White.copy(alpha = .80f), fontSize = 13.sp)
         }
         Box(Modifier.size(10.dp).clip(CircleShape).background(Badge))
     }
@@ -298,7 +298,9 @@ private fun Modifier.saltGlass(phase: Float, radius: androidx.compose.ui.unit.Dp
     return this
         .clip(shape)
         .background(Brush.linearGradient(
-            listOf(Color.White.copy(alpha = 0.11f), Color.White.copy(alpha = 0.04f), Color.White.copy(alpha = 0.02f)),
+            listOf(Color.Black.copy(alpha = 0.48f), Color.Black.copy(alpha = 0.36f))))
+        .background(Brush.linearGradient(
+            listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.07f), Color.White.copy(alpha = 0.04f)),
             start = Offset(shift * 300f, 0f), end = Offset(300f - shift * 300f, 300f)))
         .border(1.dp, Brush.linearGradient(
             listOf(Color.White.copy(alpha = 0.38f), Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.20f))),
