@@ -295,11 +295,11 @@ private fun AccountCard(account: AccountLogin, phase: Float, compact: Boolean = 
     // Kartu kecil radius 16dp, glass konsisten v0.1.11-15 (base hitam
     // 0.58->0.48, overlay putih tipis, border 0.5dp, specular/rim redup).
     Column(
-        Modifier.fillMaxWidth().liquidGlass(phase, 16.dp, emphasized = true).padding(10.dp),
+        Modifier.fillMaxWidth().liquidGlass(phase, 16.dp).padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(36.dp).aspectRatio(1f).liquidGlass(phase, 999.dp, tint = account.color, emphasized = true),
+            Box(Modifier.size(36.dp).aspectRatio(1f).liquidGlass(phase, 999.dp, tint = account.color),
                 contentAlignment = Alignment.Center) {
                 Text(account.initials, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
@@ -345,7 +345,7 @@ private fun AccountCard(account: AccountLogin, phase: Float, compact: Boolean = 
                 }
                 Text(account.lastOpened, color = Color.White.copy(alpha = .72f), fontSize = 9.sp, maxLines = 1)
             }
-            Box(Modifier.liquidGlass(phase, 999.dp, tint = Color(0xFFB7A6F2), emphasized = true)
+            Box(Modifier.liquidGlass(phase, 999.dp, tint = Color(0xFFB7A6F2))
                 .padding(horizontal = 14.dp, vertical = 7.dp), contentAlignment = Alignment.Center) {
                 Text("Buka", color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
@@ -357,13 +357,13 @@ private fun AccountCard(account: AccountLogin, phase: Float, compact: Boolean = 
 private fun ContactRow(account: AccountLogin, phase: Float, onClick: () -> Unit) {
     // 1x1: baris kontak ringkas kecil, glass transparan radius 16dp.
     Row(
-        Modifier.fillMaxWidth().liquidGlass(phase, 16.dp, emphasized = true)
+        Modifier.fillMaxWidth().liquidGlass(phase, 16.dp)
             .clickable { onClick() }
             .padding(horizontal = 10.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box {
-            Box(Modifier.size(38.dp).aspectRatio(1f).liquidGlass(phase, 999.dp, tint = account.color, emphasized = true),
+            Box(Modifier.size(38.dp).aspectRatio(1f).liquidGlass(phase, 999.dp, tint = account.color),
                 contentAlignment = Alignment.Center) {
                 Text(account.initials, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
@@ -398,7 +398,7 @@ private fun ContactRow(account: AccountLogin, phase: Float, onClick: () -> Unit)
             }
         }
         Spacer(Modifier.width(10.dp))
-        Box(Modifier.liquidGlass(phase, 999.dp, tint = Color(0xFFB7A6F2), emphasized = true)
+        Box(Modifier.liquidGlass(phase, 999.dp, tint = Color(0xFFB7A6F2))
             .clickable { onClick() }
             .padding(horizontal = 12.dp, vertical = 7.dp), contentAlignment = Alignment.Center) {
             Text("Buka", color = Color.Black, fontSize = 13.sp, fontWeight = FontWeight.Bold)
@@ -413,13 +413,13 @@ private fun AccountDetailSheet(account: AccountLogin, phase: Float, onClose: () 
         .clickable { onClose() }.padding(12.dp),
         contentAlignment = Alignment.BottomCenter) {
         Column(
-            Modifier.fillMaxWidth().liquidGlass(phase, 16.dp, emphasized = true)
+            Modifier.fillMaxWidth().liquidGlass(phase, 16.dp)
                 .clickable(remember { MutableInteractionSource() }, indication = null) {}
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(52.dp).aspectRatio(1f).liquidGlass(phase, 999.dp, tint = account.color, emphasized = true),
+                Box(Modifier.size(52.dp).aspectRatio(1f).liquidGlass(phase, 999.dp, tint = account.color),
                     contentAlignment = Alignment.Center) {
                     Text(account.initials, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
@@ -460,7 +460,7 @@ private fun AccountDetailSheet(account: AccountLogin, phase: Float, onClose: () 
                     contentAlignment = Alignment.Center) {
                     Text("Tutup", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 }
-                Box(Modifier.weight(1f).liquidGlass(phase, 999.dp, tint = Color(0xFFB7A6F2), emphasized = true)
+                Box(Modifier.weight(1f).liquidGlass(phase, 999.dp, tint = Color(0xFFB7A6F2))
                     .clickable { onClose() }.padding(vertical = 13.dp),
                     contentAlignment = Alignment.Center) {
                     Text("Buka", color = Color.Black, fontSize = 14.sp, fontWeight = FontWeight.Bold)
