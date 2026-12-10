@@ -246,7 +246,7 @@ private fun GlassCircle(phase: Float, onClick: (() -> Unit)? = null, content: @C
     val scale by animateFloatAsState(if (pressed) 0.92f else 1f, tween(150), label = "glass-press")
     var modifier = Modifier.size(48.dp).graphicsLayer { scaleX = scale; scaleY = scale }
     if (onClick != null) modifier = modifier.clickable(interaction, indication = null, onClick = onClick)
-    Box(modifier.liquidGlass(phase, 999.dp, pressed = pressed), contentAlignment = Alignment.Center) { content() }
+    Box(modifier.liquidGlass(phase, 999.dp, pressed = pressed, emphasized = true), contentAlignment = Alignment.Center) { content() }
 }
 
 @Composable
@@ -317,6 +317,7 @@ private fun Modifier.liquidGlass(
     radius: androidx.compose.ui.unit.Dp,
     pressed: Boolean = false,
     tint: Color? = null,
+    emphasized: Boolean = false,
 ): Modifier {
     val shape = RoundedCornerShape(radius)
     val shift = 0.5f + 0.5f * kotlin.math.sin(phase.toDouble()).toFloat()
@@ -324,12 +325,15 @@ private fun Modifier.liquidGlass(
         .clip(shape)
         .background(Brush.linearGradient(
             if (tint != null) listOf(tint.copy(alpha = 0.55f), tint.copy(alpha = 0.42f))
+            else if (emphasized) listOf(Color.Black.copy(alpha = 0.38f), Color.Black.copy(alpha = 0.28f))
             else listOf(Color.Black.copy(alpha = 0.58f), Color.Black.copy(alpha = 0.48f))))
         .background(Brush.linearGradient(
-            listOf(Color.White.copy(alpha = 0.018f), Color.White.copy(alpha = 0.008f), Color.White.copy(alpha = 0.004f)),
+            if (emphasized) listOf(Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.05f), Color.White.copy(alpha = 0.02f))
+            else listOf(Color.White.copy(alpha = 0.018f), Color.White.copy(alpha = 0.008f), Color.White.copy(alpha = 0.004f)),
             start = Offset(shift * 300f, 0f), end = Offset(300f - shift * 300f, 300f)))
-        .border(0.5.dp, Brush.linearGradient(
-            listOf(Color.White.copy(alpha = 0.06f), Color.White.copy(alpha = 0.02f), Color.White.copy(alpha = 0.04f))),
+        .border(if (emphasized) 0.75.dp else 0.5.dp, Brush.linearGradient(
+            if (emphasized) listOf(Color.White.copy(alpha = 0.22f), Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.14f))
+            else listOf(Color.White.copy(alpha = 0.06f), Color.White.copy(alpha = 0.02f), Color.White.copy(alpha = 0.04f))),
             shape)
         .drawWithContent {
             drawContent()
@@ -338,13 +342,13 @@ private fun Modifier.liquidGlass(
             val cx = size.width * (0.25f + 0.5f * shift)
             drawRoundRect(
                 brush = Brush.radialGradient(
-                    listOf(Color.White.copy(alpha = if (pressed) 0.03f else 0.015f), Color.Transparent),
+                    listOf(Color.White.copy(alpha = if (pressed) 0.09f else if (emphasized) 0.06f else 0.015f), Color.Transparent),
                     center = Offset(cx, 0f), radius = size.width * 0.55f),
                 size = size, cornerRadius = CornerRadius(r, r))
             // Rim glint tepi atas
             drawRoundRect(
                 brush = Brush.verticalGradient(
-                    listOf(Color.White.copy(alpha = if (pressed) 0.04f else 0.025f), Color.Transparent),
+                    listOf(Color.White.copy(alpha = if (pressed) 0.11f else if (emphasized) 0.08f else 0.025f), Color.Transparent),
                     startY = 0f, endY = size.height * 0.35f),
                 size = Size(size.width, size.height * 0.35f),
                 cornerRadius = CornerRadius(r, r))
