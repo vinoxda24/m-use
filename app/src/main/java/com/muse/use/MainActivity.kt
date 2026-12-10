@@ -31,9 +31,8 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -57,7 +56,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -160,6 +158,7 @@ private fun LiquidGlassScreen() {
             infiniteRepeatable(tween(90000, easing = LinearEasing), RepeatMode.Restart), label = "phase")
         DynamicLightBackground(phase, listOf(Color(0xFF7C3AED), Color(0xFF6D28D9), Color(0xFF9333EA)))
         var searchOpen by remember { mutableStateOf(false) }
+        var selected by remember { mutableStateOf<AccountLogin?>(null) }
         var query by remember { mutableStateOf("") }
         val searchFocus = remember { FocusRequester() }
         LaunchedEffect(searchOpen) { if (searchOpen) searchFocus.requestFocus() }
@@ -207,65 +206,38 @@ private fun LiquidGlassScreen() {
                 GlassCircle(phase) { Icon(Icons.Filled.Settings, null, tint = Color.White) }
             }
             Spacer(Modifier.height(22.dp))
-            // Opsi tata letak kek Muse Multi: Card 1 lebar 1 kolom,
-            // Card 2 tumpuk kecil 2 kolom, Card 3 kecil 3 kolom,
-            // Card 4 list pendek 1 kolom. Label cukup "Card".
-            var cardLayout by rememberSaveable { mutableStateOf(2) }
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("Akun", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.weight(1f))
-                Text("Card", color = Color.White.copy(alpha = .80f), fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.width(8.dp))
-                Row(Modifier.liquidGlass(phase, 999.dp).padding(3.dp),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                    (1..4).forEach { option ->
-                        val selected = cardLayout == option
-                        Box(
-                            Modifier.size(28.dp)
-                                .then(if (selected) Modifier.liquidGlass(phase, 999.dp, tint = Color(0xFFB7A6F2))
-                                      else Modifier.clip(CircleShape))
-                                .clickable { cardLayout = option },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text("$option", color = if (selected) Color.Black else Color.White,
-                                fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
-            }
+            Text("Akun", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(12.dp))
-            // List kontak login: model tumpuk kecil 2 kolom, rincian akun
-            // seperti screenshot Bos (nama, muse.ai, sesi/cookie, kuota
-            // Weekly & Additional, sync, dibuka, durasi, terakhir, Buka).
+            // List kontak login 1x1 saja (file UI_Muse_Multi_4_Kotak__1__):
+            // satu kolom kontak ringkas kecil, ketuk baris/Buka membuka
+            // lembar rincian lengkap. Glass transparan, radius kartu 16dp.
             val accounts = listOf(
-                AccountLogin("NFD", Color(0xFF0EA5E9), weekly = 100, additional = 0,
-                    sync = "Sync 10 Des, 16:05", opened = "10x dibuka", duration = "2m",
-                    lastOpened = "10-12-2026, 16:05"),
-                AccountLogin("Fer do", Color(0xFFB7A6F2), weekly = 58, additional = 0,
-                    sync = "Sync 10 Des, 17:50", opened = "34x dibuka", duration = "28m",
-                    lastOpened = "10-12-2026, 17:50"),
-                AccountLogin("Blackxda", Color(0xFFF59E0B), weekly = 42, additional = 0,
-                    sync = "Sync 10 Des, 17:12", opened = "18x dibuka", duration = "14m",
-                    lastOpened = "10-12-2026, 17:12"),
-                AccountLogin("Eosxda", Color(0xFF2DD4BF), weekly = 91, additional = 12,
-                    sync = "Sync 10 Des, 16:48", opened = "22x dibuka", duration = "19m",
-                    lastOpened = "10-12-2026, 16:48"),
-                AccountLogin("Rocky", Color(0xFF818CF8), weekly = 27, additional = 0,
-                    sync = "Sync 10 Des, 15:30", opened = "7x dibuka", duration = "5m",
-                    lastOpened = "10-12-2026, 15:30"),
+                AccountLogin("experimid", "EX", Color(0xFF38BDF8), 42, 0, "Sync 10 Des, 23:02", "48x dibuka", "1j 12m", "10-12-2026, 23:02", true),
+                AccountLogin("Arya", "AR", Color(0xFFB7A6F2), 67, 15, "Sync 10 Des, 22:41", "26x dibuka", "44m", "10-12-2026, 22:41", true),
+                AccountLogin("Bayu", "BA", Color(0xFF2DD4BF), 23, 0, "Sync 10 Des, 22:18", "31x dibuka", "58m", "10-12-2026, 22:18", true),
+                AccountLogin("Darma", "DA", Color(0xFFF59E0B), 81, 40, "Sync 10 Des, 21:57", "19x dibuka", "37m", "10-12-2026, 21:57", true),
+                AccountLogin("NFD", "NF", Color(0xFFB7A6F2), 100, 0, "Sync 10 Des, 16:05", "10x dibuka", "2m", "10-12-2026, 16:05", true),
+                AccountLogin("Fer do", "FD", Color(0xFF2DD4BF), 58, 0, "Sync 10 Des, 17:50", "34x dibuka", "28m", "10-12-2026, 17:50", true),
+                AccountLogin("Eosxda", "EO", Color(0xFF38BDF8), 74, 10, "Sync 10 Des, 20:33", "42x dibuka", "51m", "10-12-2026, 20:33", true),
+                AccountLogin("Blackxda", "BL", Color(0xFFF59E0B), 91, 25, "Sync 10 Des, 20:12", "57x dibuka", "1j 5m", "10-12-2026, 20:12", true),
+                AccountLogin("skyzthz", "SK", Color(0xFF2DD4BF), 35, 0, "Sync 10 Des, 19:48", "22x dibuka", "33m", "10-12-2026, 19:48", true),
+                AccountLogin("denzxda", "DE", Color(0xFF38BDF8), 12, 0, "Sync 10 Des, 19:20", "14x dibuka", "18m", "10-12-2026, 19:20", true),
+                AccountLogin("vinoxda", "VI", Color(0xFFB7A6F2), 63, 5, "Sync 10 Des, 18:56", "39x dibuka", "47m", "10-12-2026, 18:56", true),
+                AccountLogin("vinoxda8", "V8", Color(0xFFF59E0B), 48, 0, "Sync 10 Des, 18:31", "28x dibuka", "41m", "10-12-2026, 18:31", true),
+                AccountLogin("vinoxda9", "V9", Color(0xFF2DD4BF), 86, 30, "Sync 10 Des, 18:04", "33x dibuka", "52m", "10-12-2026, 18:04", true),
+                AccountLogin("vinoxda34", "V34", Color(0xFF38BDF8), 29, 0, "Sync 10 Des, 17:22", "9x dibuka", "11m", "10-12-2026, 17:22", false),
+                AccountLogin("MuseMulti", "MM", Color(0xFFB7A6F2), 77, 20, "Sync 10 Des, 16:47", "61x dibuka", "1j 20m", "10-12-2026, 16:47", true),
+                AccountLogin("Rocky", "RO", Color(0xFFF59E0B), 54, 0, "Sync 10 Des, 15:39", "17x dibuka", "24m", "10-12-2026, 15:39", false),
             )
             val shown = accounts.filter { it.name.contains(query, ignoreCase = true) }
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(when (cardLayout) { 1, 4 -> 1; 3 -> 3; else -> 2 }),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                contentPadding = PaddingValues(bottom = 96.dp),
-                modifier = Modifier.weight(1f)
-            ) {
-                items(shown) { account ->
-                    if (cardLayout == 4) AccountRowShort(account, phase)
-                    else AccountCard(account, phase, compact = cardLayout == 3)
+            if (shown.isEmpty()) {
+                Text("Kontak tidak ditemukan.", color = Color.White.copy(alpha = .72f),
+                    fontSize = 13.sp, modifier = Modifier.weight(1f).padding(top = 24.dp))
+            } else {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp),
+                    contentPadding = PaddingValues(bottom = 96.dp),
+                    modifier = Modifier.weight(1f)) {
+                    items(shown) { account -> ContactRow(account, phase) { selected = account } }
                 }
             }
         }
@@ -288,6 +260,9 @@ private fun LiquidGlassScreen() {
             GlassCircle(phase, size = 40.dp) { Icon(Icons.Filled.Search, null, tint = Color.White) }
             GlassCircle(phase, size = 40.dp) { Icon(Icons.Filled.Settings, null, tint = Color.White) }
         }
+        selected?.let { account ->
+            AccountDetailSheet(account, phase) { selected = null }
+        }
     }
 }
 
@@ -304,6 +279,7 @@ private fun GlassCircle(phase: Float, onClick: (() -> Unit)? = null, size: andro
 
 private data class AccountLogin(
     val name: String,
+    val initials: String,
     val color: Color,
     val weekly: Int,
     val additional: Int,
@@ -311,6 +287,7 @@ private data class AccountLogin(
     val opened: String,
     val duration: String,
     val lastOpened: String,
+    val active: Boolean,
 )
 
 @Composable
@@ -325,7 +302,7 @@ private fun AccountCard(account: AccountLogin, phase: Float, compact: Boolean = 
             Box(Modifier.size(36.dp).aspectRatio(1f).clip(RoundedCornerShape(10.dp))
                 .background(Brush.linearGradient(listOf(account.color, account.color.copy(alpha = .55f))))
                 .border(0.5.dp, Edge, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
-                Text(account.name.take(1), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Text(account.initials, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.width(8.dp))
             Text(account.name, color = Color.White, fontSize = 15.sp,
@@ -378,33 +355,129 @@ private fun AccountCard(account: AccountLogin, phase: Float, compact: Boolean = 
 }
 
 @Composable
-private fun AccountRowShort(account: AccountLogin, phase: Float) {
-    // Card 4: list pendek 1 kolom.
+private fun ContactRow(account: AccountLogin, phase: Float, onClick: () -> Unit) {
+    // 1x1: baris kontak ringkas kecil, glass transparan radius 16dp.
     Row(
-        Modifier.fillMaxWidth().liquidGlass(phase, 16.dp, emphasized = true).padding(horizontal = 12.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().liquidGlass(phase, 16.dp, emphasized = true)
+            .clickable { onClick() }
+            .padding(horizontal = 10.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(Modifier.size(40.dp).aspectRatio(1f).clip(RoundedCornerShape(10.dp))
-            .background(Brush.linearGradient(listOf(account.color, account.color.copy(alpha = .55f))))
-            .border(0.5.dp, Edge, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
-            Text(account.name.take(1), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Box {
+            Box(Modifier.size(38.dp).aspectRatio(1f).clip(RoundedCornerShape(10.dp))
+                .background(Brush.linearGradient(listOf(account.color, account.color.copy(alpha = .55f))))
+                .border(0.5.dp, Edge, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+                Text(account.initials, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            }
+            Box(Modifier.size(11.dp).align(Alignment.BottomEnd).clip(CircleShape)
+                .background(if (account.active) Color(0xFF3DDC84) else Color(0xFFFFC24D))
+                .border(2.dp, Color.Black, CircleShape))
         }
         Spacer(Modifier.width(10.dp))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(account.name, color = Color.White, fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold, maxLines = 1)
-                Spacer(Modifier.width(8.dp))
-                Text("muse.ai · ● Sesi Aktif", color = Color.White.copy(alpha = .72f),
-                    fontSize = 11.sp, maxLines = 1)
+        Column(Modifier.weight(1f)) {
+            Text(account.name, color = Color.White, fontSize = 15.sp,
+                fontWeight = FontWeight.Bold, maxLines = 1)
+            Text("muse.ai · " + if (account.active) "Sesi Aktif" else "Perlu login ulang",
+                color = Color.White.copy(alpha = .72f), fontSize = 11.sp, maxLines = 1)
+        }
+        Column(horizontalAlignment = Alignment.End) {
+            val pctColor = when {
+                account.weekly >= 90 -> Color(0xFFFF8291)
+                account.weekly >= 50 -> Color(0xFFC9BCFF)
+                else -> Color(0xFF5EEAD4)
             }
-            QuotaBar("Weekly", account.weekly)
+            Text("${account.weekly}%", color = pctColor, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(4.dp))
+            Box(Modifier.width(58.dp).height(4.dp).clip(RoundedCornerShape(999.dp))
+                .background(Color.White.copy(alpha = 0.12f))) {
+                Box(Modifier.fillMaxWidth(account.weekly.coerceIn(0, 100) / 100f).fillMaxHeight()
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(when {
+                        account.weekly >= 90 -> Color(0xFFFF5A6E)
+                        account.weekly >= 50 -> Color(0xFFB7A6FF)
+                        else -> Color(0xFF2DD4BF)
+                    }))
+            }
         }
         Spacer(Modifier.width(10.dp))
         Box(Modifier.liquidGlass(phase, 999.dp, tint = Color(0xFFB7A6F2))
-            .padding(horizontal = 14.dp, vertical = 7.dp), contentAlignment = Alignment.Center) {
-            Text("Buka", color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            .clickable { onClick() }
+            .padding(horizontal = 12.dp, vertical = 7.dp), contentAlignment = Alignment.Center) {
+            Text("Buka", color = Color.Black, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         }
+    }
+}
+
+@Composable
+private fun AccountDetailSheet(account: AccountLogin, phase: Float, onClose: () -> Unit) {
+    // Lembar rincian lengkap 1x1: ketuk kontak/Buka.
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.62f))
+        .clickable { onClose() }.padding(12.dp),
+        contentAlignment = Alignment.BottomCenter) {
+        Column(
+            Modifier.fillMaxWidth().liquidGlass(phase, 16.dp, emphasized = true)
+                .clickable(remember { MutableInteractionSource() }, indication = null) {}
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(52.dp).aspectRatio(1f).clip(RoundedCornerShape(16.dp))
+                    .background(Brush.linearGradient(listOf(account.color, account.color.copy(alpha = .55f))))
+                    .border(0.5.dp, Edge, RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
+                    Text(account.initials, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                }
+                Spacer(Modifier.width(12.dp))
+                Column {
+                    Text(account.name, color = Color.White, fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text("muse.ai", color = Color.White.copy(alpha = .72f), fontSize = 13.sp)
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                StatusChip(if (account.active) "● Sesi Aktif" else "● Perlu login ulang")
+                StatusChip("Cookie Tersimpan")
+            }
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                    .background(Color.Black.copy(alpha = 0.35f))
+                    .border(0.5.dp, Color.White.copy(alpha = 0.06f), RoundedCornerShape(12.dp))
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("Kuota Token", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text(account.sync, color = Color.White.copy(alpha = .72f), fontSize = 11.sp)
+                }
+                QuotaBar("Weekly", account.weekly)
+                QuotaBar("Additional", account.additional)
+            }
+            DetailRow("Terakhir dibuka", account.lastOpened)
+            DetailRow("Jumlah dibuka", account.opened)
+            DetailRow("Durasi sesi terakhir", account.duration)
+            DetailRow("Sync kuota", account.sync.removePrefix("Sync "))
+            DetailRow("Status sesi", if (account.active) "Aktif" else "Perlu login ulang")
+            DetailRow("Cookie", "Tersimpan")
+            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                Box(Modifier.weight(1f).liquidGlass(phase, 999.dp)
+                    .clickable { onClose() }.padding(vertical = 13.dp),
+                    contentAlignment = Alignment.Center) {
+                    Text("Tutup", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                }
+                Box(Modifier.weight(1f).liquidGlass(phase, 999.dp, tint = Color(0xFFB7A6F2))
+                    .clickable { onClose() }.padding(vertical = 13.dp),
+                    contentAlignment = Alignment.Center) {
+                    Text("Buka", color = Color.Black, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DetailRow(label: String, value: String) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, color = Color.White.copy(alpha = .72f), fontSize = 13.sp)
+        Text(value, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
     }
 }
 
