@@ -143,7 +143,7 @@ private fun LiquidGlassScreen() {
     ) {
         val transition = rememberInfiniteTransition(label = "salt-glass")
         val phase by transition.animateFloat(0f, (Math.PI * 2).toFloat(),
-            infiniteRepeatable(tween(40000, easing = LinearEasing), RepeatMode.Restart), label = "phase")
+            infiniteRepeatable(tween(90000, easing = LinearEasing), RepeatMode.Restart), label = "phase")
         DynamicLightBackground(phase, listOf(Color(0xFF7C3AED), Color(0xFF6D28D9), Color(0xFF9333EA)))
         var searchOpen by remember { mutableStateOf(false) }
         var query by remember { mutableStateOf("") }
@@ -299,10 +299,10 @@ private fun Modifier.saltGlass(phase: Float, radius: androidx.compose.ui.unit.Dp
         .background(Brush.linearGradient(
             listOf(Color.Black.copy(alpha = 0.72f), Color.Black.copy(alpha = 0.62f))))
         .background(Brush.linearGradient(
-            listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.07f), Color.White.copy(alpha = 0.04f)),
+            listOf(Color.White.copy(alpha = 0.07f), Color.White.copy(alpha = 0.03f), Color.White.copy(alpha = 0.015f)),
             start = Offset(shift * 300f, 0f), end = Offset(300f - shift * 300f, 300f)))
         .border(1.dp, Brush.linearGradient(
-            listOf(Color.White.copy(alpha = 0.38f), Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.20f))),
+            listOf(Color.White.copy(alpha = 0.18f), Color.White.copy(alpha = 0.05f), Color.White.copy(alpha = 0.10f))),
             shape)
         .drawWithContent {
             drawContent()
@@ -311,13 +311,13 @@ private fun Modifier.saltGlass(phase: Float, radius: androidx.compose.ui.unit.Dp
             val cx = size.width * (0.25f + 0.5f * shift)
             drawRoundRect(
                 brush = Brush.radialGradient(
-                    listOf(Color.White.copy(alpha = 0.16f), Color.Transparent),
+                    listOf(Color.White.copy(alpha = 0.06f), Color.Transparent),
                     center = Offset(cx, 0f), radius = size.width * 0.55f),
                 size = size, cornerRadius = CornerRadius(r, r))
             // Rim glint tepi atas
             drawRoundRect(
                 brush = Brush.verticalGradient(
-                    listOf(Color.White.copy(alpha = 0.22f), Color.Transparent),
+                    listOf(Color.White.copy(alpha = 0.09f), Color.Transparent),
                     startY = 0f, endY = size.height * 0.35f),
                 size = Size(size.width, size.height * 0.35f),
                 cornerRadius = CornerRadius(r, r))
