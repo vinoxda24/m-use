@@ -2,6 +2,7 @@ package com.muse.use
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Canvas
@@ -59,9 +60,10 @@ private val GlassBrush = Brush.linearGradient(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = Badge)) {
-                Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF070B1D)) {
+                Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF02040C)) {
                     LiquidGlassScreen()
                 }
             }
