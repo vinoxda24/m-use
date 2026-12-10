@@ -197,9 +197,9 @@ private fun LiquidGlassScreen() {
                 GlassCircle(phase, onClick = {
                     searchOpen = !searchOpen
                     if (!searchOpen) query = ""
-                }) { Icon(Icons.Filled.Search, "Cari akun", tint = Color.White.copy(alpha = .35f)) }
+                }) { Icon(Icons.Filled.Search, "Cari akun", tint = Color.White) }
                 Spacer(Modifier.width(12.dp))
-                GlassCircle(phase) { Icon(Icons.Filled.Settings, null, tint = Color.White.copy(alpha = .35f)) }
+                GlassCircle(phase) { Icon(Icons.Filled.Settings, null, tint = Color.White) }
             }
             Spacer(Modifier.height(22.dp))
             Text("Akun", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
@@ -225,15 +225,15 @@ private fun LiquidGlassScreen() {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            GlassCircle(phase, size = 40.dp) { Icon(Icons.Filled.Home, null, tint = Badge) }
-            GlassCircle(phase, size = 40.dp) { Icon(Icons.Filled.Person, null, tint = Color.White.copy(alpha = .35f)) }
+            GlassCircle(phase, size = 40.dp) { Icon(Icons.Filled.Home, null, tint = Color.White) }
+            GlassCircle(phase, size = 40.dp) { Icon(Icons.Filled.Person, null, tint = Color.White) }
             // Tombol utama: glass prominent bertint, ala .glassProminent.
             Box(Modifier.size(46.dp).liquidGlass(phase, 999.dp, tint = Badge),
                 contentAlignment = Alignment.Center) {
-                Icon(Icons.Filled.Add, null, tint = Color.White.copy(alpha = .35f))
+                Icon(Icons.Filled.Add, null, tint = Color.White)
             }
-            GlassCircle(phase, size = 40.dp) { Icon(Icons.Filled.Search, null, tint = Color.White.copy(alpha = .35f)) }
-            GlassCircle(phase, size = 40.dp) { Icon(Icons.Filled.Settings, null, tint = Color.White.copy(alpha = .35f)) }
+            GlassCircle(phase, size = 40.dp) { Icon(Icons.Filled.Search, null, tint = Color.White) }
+            GlassCircle(phase, size = 40.dp) { Icon(Icons.Filled.Settings, null, tint = Color.White) }
         }
     }
 }
