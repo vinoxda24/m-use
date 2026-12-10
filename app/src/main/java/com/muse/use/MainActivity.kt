@@ -5,15 +5,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import kotlin.math.cos
-import kotlin.math.sin
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -48,10 +39,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -90,16 +77,6 @@ private fun LiquidGlassScreen() {
                 )
             )
     ) {
-        // Soft purple light spots bleeding through the translucent cards (Salt Player style)
-        Box(Modifier.size(280.dp).align(Alignment.TopCenter).offset(y = 90.dp)
-            .background(Brush.radialGradient(listOf(Color(0xFF6D5BD0).copy(alpha = .16f), Color.Transparent)), CircleShape))
-        Box(Modifier.size(240.dp).align(Alignment.CenterStart).offset(x = (-60).dp, y = 40.dp)
-            .background(Brush.radialGradient(listOf(Color(0xFF6D5BD0).copy(alpha = .12f), Color.Transparent)), CircleShape))
-        GlassBubble3D()
-        // Iridescent floor pool
-        Box(Modifier.size(width = 340.dp, height = 90.dp).align(Alignment.BottomCenter).offset(y = (-70).dp)
-            .background(Brush.radialGradient(listOf(Color(0xFF5EE7FF).copy(alpha = .20f), Color(0xFFFF5FD2).copy(alpha = .10f), Color.Transparent)), CircleShape))
-
         var searchOpen by remember { mutableStateOf(false) }
         var query by remember { mutableStateOf("") }
         val searchFocus = remember { FocusRequester() }
@@ -211,81 +188,3 @@ private fun AccountCard(name: String, status: String, color: Color) {
 }
 
 
-@Composable
-private fun GlassBubble3D() {
-    val transition = rememberInfiniteTransition(label = "bubble-float")
-    val phase by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = (2 * Math.PI).toFloat(),
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 12000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "bubble-phase"
-    )
-    Canvas(Modifier.fillMaxSize()) {
-        // Small bubble drifting slowly in the empty area below the accounts,
-        // so it never covers the account cards.
-        val driftX = sin(phase) * size.minDimension * 0.045f
-        val driftY = cos(phase) * size.minDimension * 0.060f
-        val center = Offset(size.width * 0.72f + driftX, size.height * 0.73f + driftY)
-        val radius = size.minDimension * 0.20f
-        // Soft blue halo
-        drawCircle(
-            brush = Brush.radialGradient(
-                listOf(Color(0xFF6D5BD0).copy(alpha = .14f), Color.Transparent),
-                center = center, radius = radius * 1.35f
-            ), radius = radius * 1.35f, center = center
-        )
-        // Thin-film body: mostly clear, colour gathers toward rim (fresnel feel)
-        drawCircle(
-            brush = Brush.radialGradient(
-                0f to Color.Transparent,
-                0.62f to Color(0xFF5EE7FF).copy(alpha = .03f),
-                0.86f to Color(0xFFFF5FD2).copy(alpha = .10f),
-                0.97f to Color(0xFFFFC94A).copy(alpha = .16f),
-                1f to Color.White.copy(alpha = .22f),
-                center = center, radius = radius
-            ), radius = radius, center = center
-        )
-        // Iridescent fresnel rim
-        val rim = Brush.sweepGradient(
-            listOf(
-                Color(0xFF5EE7FF), Color(0xFFFF5FD2), Color(0xFFFFC94A),
-                Color(0xFF7DF3FF), Color(0xFFFF7AD9), Color(0xFF5EE7FF)
-            ), center = center
-        )
-        drawCircle(brush = rim, radius = radius, center = center, style = Stroke(width = 3.5f))
-        drawCircle(
-            brush = Brush.sweepGradient(
-                listOf(Color.White.copy(alpha = .55f), Color.Transparent, Color(0xFF5EE7FF).copy(alpha = .45f), Color.Transparent, Color.White.copy(alpha = .55f)),
-                center = center
-            ),
-            radius = radius - 7f, center = center, style = Stroke(width = 10f)
-        )
-        // Two studio window highlights
-        drawArc(
-            color = Color.White.copy(alpha = .85f), startAngle = 205f, sweepAngle = 52f, useCenter = false,
-            topLeft = Offset(center.x - radius * .82f, center.y - radius * .82f),
-            size = Size(radius * 1.64f, radius * 1.64f),
-            style = Stroke(width = 9f, cap = StrokeCap.Round)
-        )
-        drawArc(
-            color = Color(0xFFBFF3FF).copy(alpha = .55f), startAngle = 118f, sweepAngle = 28f, useCenter = false,
-            topLeft = Offset(center.x - radius * .78f, center.y - radius * .78f),
-            size = Size(radius * 1.56f, radius * 1.56f),
-            style = Stroke(width = 6f, cap = StrokeCap.Round)
-        )
-        // Small secondary bubbles
-        listOf(
-            Triple(size.width * .14f + cos(phase) * 14f, size.height * .72f + sin(phase) * 18f, 34f),
-            Triple(size.width * .88f + sin(phase + 2f) * 10f, size.height * .60f + cos(phase + 2f) * 14f, 24f),
-            Triple(size.width * .16f + sin(phase + 4f) * 8f, size.height * .16f + cos(phase + 4f) * 12f, 18f)
-        ).forEach { (x, y, r) ->
-            drawCircle(color = Color.White.copy(alpha = .35f), radius = r, center = Offset(x, y), style = Stroke(width = 2f))
-            drawArc(color = Color.White.copy(alpha = .8f), startAngle = 200f, sweepAngle = 60f, useCenter = false,
-                topLeft = Offset(x - r * .8f, y - r * .8f), size = Size(r * 1.6f, r * 1.6f),
-                style = Stroke(width = 3f, cap = StrokeCap.Round))
-        }
-    }
-}
