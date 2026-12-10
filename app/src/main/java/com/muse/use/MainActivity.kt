@@ -137,15 +137,14 @@ private fun LiquidGlassScreen() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            // Lapisan paling bawah: wallpaper HP (windowShowWallpaper).
-            // Di atasnya scrim gelap lebih pekat biar teks tetap kebaca,
-            // lalu cahaya dinamis + glass.
-            .background(Color.Black.copy(alpha = 0.45f))
+            // Background hitam pekat seperti referensi Salt Player,
+            // glow ungu redup kecil di atasnya.
+            .background(Color.Black)
     ) {
         val transition = rememberInfiniteTransition(label = "salt-glass")
         val phase by transition.animateFloat(0f, (Math.PI * 2).toFloat(),
             infiniteRepeatable(tween(40000, easing = LinearEasing), RepeatMode.Restart), label = "phase")
-        DynamicLightBackground(phase, rememberWallpaperColors())
+        DynamicLightBackground(phase, listOf(Color(0xFF7C3AED), Color(0xFF6D28D9), Color(0xFF9333EA)))
         var searchOpen by remember { mutableStateOf(false) }
         var query by remember { mutableStateOf("") }
         val searchFocus = remember { FocusRequester() }
@@ -236,7 +235,7 @@ private fun GlassCircle(phase: Float, modifier: Modifier = Modifier, content: @C
 @Composable
 private fun AccountCard(name: String, status: String, color: Color, phase: Float) {
     Row(
-        Modifier.fillMaxWidth().saltGlass(phase, 16.dp).padding(18.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.size(58.dp).clip(CircleShape)
@@ -274,19 +273,19 @@ private fun DynamicLightBackground(phase: Float, lightColors: List<Color>) {
         glow(lightColors[0],
             w * (0.72f + 0.28f * kotlin.math.sin(phase.toDouble()).toFloat()),
             h * (0.22f + 0.18f * kotlin.math.cos(phase.toDouble()).toFloat()),
-            w * 0.42f, 0.30f)
+            w * 0.26f, 0.14f)
         // Glow biru berlawanan arah
         glow(lightColors[1],
             w * (0.18f + 0.24f * kotlin.math.cos((phase + 2.1f).toDouble()).toFloat()),
             h * (0.55f + 0.20f * kotlin.math.sin((phase + 2.1f).toDouble()).toFloat()),
-            w * 0.38f, 0.24f)
+            w * 0.22f, 0.10f)
         // Glow violet kecil di bawah. Frekuensi harus bilangan bulat dari phase
         // (1x) supaya posisi di akhir loop (phase=2π) persis sama dengan awal
         // (phase=0) — frekuensi pecahan bikin cahaya lompat saat loop restart.
         glow(lightColors[2],
             w * (0.55f + 0.30f * kotlin.math.sin((phase + 4.0f).toDouble()).toFloat()),
             h * (0.88f + 0.08f * kotlin.math.cos((phase + 4.0f).toDouble()).toFloat()),
-            w * 0.30f, 0.20f)
+            w * 0.18f, 0.08f)
     }
 }
 
@@ -298,7 +297,7 @@ private fun Modifier.saltGlass(phase: Float, radius: androidx.compose.ui.unit.Dp
     return this
         .clip(shape)
         .background(Brush.linearGradient(
-            listOf(Color.Black.copy(alpha = 0.48f), Color.Black.copy(alpha = 0.36f))))
+            listOf(Color.Black.copy(alpha = 0.72f), Color.Black.copy(alpha = 0.62f))))
         .background(Brush.linearGradient(
             listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.07f), Color.White.copy(alpha = 0.04f)),
             start = Offset(shift * 300f, 0f), end = Offset(300f - shift * 300f, 300f)))
