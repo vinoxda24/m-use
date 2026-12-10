@@ -221,30 +221,30 @@ private fun LiquidGlassScreen() {
             Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
                 .padding(horizontal = 24.dp, vertical = 16.dp).fillMaxWidth()
                 .liquidGlass(phase, 999.dp)
-                .padding(horizontal = 28.dp, vertical = 14.dp),
+                .padding(horizontal = 16.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(Icons.Filled.Home, null, tint = Badge)
-            Icon(Icons.Filled.Person, null, tint = Color.White.copy(alpha = .92f))
+            GlassCircle(phase, size = 40.dp) { Icon(Icons.Filled.Home, null, tint = Badge) }
+            GlassCircle(phase, size = 40.dp) { Icon(Icons.Filled.Person, null, tint = Color.White.copy(alpha = .92f)) }
             // Tombol utama: glass prominent bertint, ala .glassProminent.
             Box(Modifier.size(46.dp).liquidGlass(phase, 999.dp, tint = Badge),
                 contentAlignment = Alignment.Center) {
                 Icon(Icons.Filled.Add, null, tint = Color.White)
             }
-            Icon(Icons.Filled.Search, null, tint = Color.White.copy(alpha = .92f))
-            Icon(Icons.Filled.Settings, null, tint = Color.White.copy(alpha = .92f))
+            GlassCircle(phase, size = 40.dp) { Icon(Icons.Filled.Search, null, tint = Color.White.copy(alpha = .92f)) }
+            GlassCircle(phase, size = 40.dp) { Icon(Icons.Filled.Settings, null, tint = Color.White.copy(alpha = .92f)) }
         }
     }
 }
 
 @Composable
-private fun GlassCircle(phase: Float, onClick: (() -> Unit)? = null, content: @Composable () -> Unit) {
+private fun GlassCircle(phase: Float, onClick: (() -> Unit)? = null, size: androidx.compose.ui.unit.Dp = 48.dp, content: @Composable () -> Unit) {
     // Interactive glass: menyusut + shimmer halus saat ditekan, ala .interactive().
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) 0.92f else 1f, tween(150), label = "glass-press")
-    var modifier = Modifier.size(48.dp).graphicsLayer { scaleX = scale; scaleY = scale }
+    var modifier = Modifier.size(size).graphicsLayer { scaleX = scale; scaleY = scale }
     if (onClick != null) modifier = modifier.clickable(interaction, indication = null, onClick = onClick)
     Box(modifier.liquidGlass(phase, 999.dp, pressed = pressed, emphasized = true), contentAlignment = Alignment.Center) { content() }
 }
