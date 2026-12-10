@@ -3,8 +3,12 @@ package com.muse.use
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -12,6 +16,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
@@ -22,12 +27,22 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -69,32 +84,59 @@ private fun LiquidGlassScreen() {
         Box(Modifier.size(360.dp).align(Alignment.BottomCenter).offset(y = 150.dp)
             .background(Brush.radialGradient(listOf(Color(0xFF14B8A6).copy(alpha = .32f), Color.Transparent)), CircleShape))
 
+        var searchOpen by remember { mutableStateOf(false) }
+        var query by remember { mutableStateOf("") }
+        val searchFocus = remember { FocusRequester() }
+        LaunchedEffect(searchOpen) { if (searchOpen) searchFocus.requestFocus() }
+
         Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 20.dp)) {
             Spacer(Modifier.height(18.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier.size(52.dp).clip(RoundedCornerShape(16.dp))
-                        .background(Brush.linearGradient(listOf(Color(0xFF38BDF8), Color(0xFF818CF8))))
-                        .border(1.dp, Edge, RoundedCornerShape(16.dp)),
-                    contentAlignment = Alignment.Center
-                ) { Text("M", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold) }
-                Spacer(Modifier.width(14.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("M use", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("Liquid Glass", color = Color.White.copy(alpha = .65f), fontSize = 13.sp)
-                }
-                GlassCircle { Icon(Icons.Filled.Settings, null, tint = Color.White) }
-            }
-            Spacer(Modifier.height(20.dp))
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(999.dp))
-                    .background(GlassBrush).border(1.dp, Edge, RoundedCornerShape(999.dp))
-                    .padding(horizontal = 18.dp, vertical = 14.dp),
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Filled.Search, null, tint = Color.White.copy(alpha = .7f))
-                Spacer(Modifier.width(10.dp))
-                Text("Cari akun…", color = Color.White.copy(alpha = .55f), fontSize = 15.sp)
+                GlassCircle(
+                    Modifier.clickable {
+                        searchOpen = !searchOpen
+                        if (!searchOpen) query = ""
+                    }
+                ) { Icon(Icons.Filled.Search, "Cari akun", tint = Color.White) }
+                Spacer(Modifier.width(12.dp))
+                GlassCircle { Icon(Icons.Filled.Settings, null, tint = Color.White) }
+            }
+            AnimatedVisibility(visible = searchOpen) {
+                Column {
+                    Spacer(Modifier.height(16.dp))
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(999.dp))
+                            .background(GlassBrush).border(1.dp, Edge, RoundedCornerShape(999.dp))
+                            .padding(horizontal = 18.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Filled.Search, null, tint = Color.White.copy(alpha = .7f))
+                        Spacer(Modifier.width(10.dp))
+                        Box(Modifier.weight(1f)) {
+                            if (query.isEmpty()) {
+                                Text("Cari akun…", color = Color.White.copy(alpha = .55f), fontSize = 15.sp)
+                            }
+                            BasicTextField(
+                                value = query,
+                                onValueChange = { query = it },
+                                modifier = Modifier.fillMaxWidth().focusRequester(searchFocus),
+                                singleLine = true,
+                                textStyle = TextStyle(color = Color.White, fontSize = 15.sp),
+                                cursorBrush = SolidColor(Badge),
+                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search)
+                            )
+                        }
+                        Icon(
+                            Icons.Filled.Close, "Tutup pencarian",
+                            tint = Color.White.copy(alpha = .7f),
+                            modifier = Modifier.clickable { searchOpen = false; query = "" }
+                        )
+                    }
+                }
             }
             Spacer(Modifier.height(22.dp))
             Text("Akun", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
@@ -105,8 +147,9 @@ private fun LiquidGlassScreen() {
                 Triple("Eosxda", "Siap dipakai", Color(0xFF2DD4BF)),
                 Triple("Rocky", "Siap dipakai", Color(0xFF818CF8)),
             )
+            val shown = accounts.filter { it.first.contains(query, ignoreCase = true) }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.weight(1f)) {
-                items(accounts) { (name, status, color) -> AccountCard(name, status, color) }
+                items(shown) { (name, status, color) -> AccountCard(name, status, color) }
                 item { Spacer(Modifier.height(96.dp)) }
             }
         }
@@ -134,8 +177,8 @@ private fun LiquidGlassScreen() {
 }
 
 @Composable
-private fun GlassCircle(content: @Composable () -> Unit) {
-    Box(Modifier.size(48.dp).clip(CircleShape).background(GlassBrush)
+private fun GlassCircle(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Box(modifier.size(48.dp).clip(CircleShape).background(GlassBrush)
         .border(1.dp, Edge, CircleShape), contentAlignment = Alignment.Center) { content() }
 }
 
