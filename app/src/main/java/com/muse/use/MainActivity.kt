@@ -144,7 +144,7 @@ private fun LiquidGlassScreen() {
     ) {
         val transition = rememberInfiniteTransition(label = "salt-glass")
         val phase by transition.animateFloat(0f, (Math.PI * 2).toFloat(),
-            infiniteRepeatable(tween(18000, easing = LinearEasing), RepeatMode.Restart), label = "phase")
+            infiniteRepeatable(tween(40000, easing = LinearEasing), RepeatMode.Restart), label = "phase")
         DynamicLightBackground(phase, rememberWallpaperColors())
         var searchOpen by remember { mutableStateOf(false) }
         var query by remember { mutableStateOf("") }
@@ -274,17 +274,17 @@ private fun DynamicLightBackground(phase: Float, lightColors: List<Color>) {
         glow(lightColors[0],
             w * (0.72f + 0.28f * kotlin.math.sin(phase.toDouble()).toFloat()),
             h * (0.22f + 0.18f * kotlin.math.cos(phase.toDouble()).toFloat()),
-            w * 0.85f, 0.34f)
+            w * 0.42f, 0.30f)
         // Glow biru berlawanan arah
         glow(lightColors[1],
             w * (0.18f + 0.24f * kotlin.math.cos((phase + 2.1f).toDouble()).toFloat()),
             h * (0.55f + 0.20f * kotlin.math.sin((phase + 2.1f).toDouble()).toFloat()),
-            w * 0.75f, 0.26f)
+            w * 0.38f, 0.24f)
         // Glow violet kecil di bawah
         glow(lightColors[2],
             w * (0.55f + 0.30f * kotlin.math.sin((phase * 0.7f + 4.0f).toDouble()).toFloat()),
             h * (0.88f + 0.08f * kotlin.math.cos((phase * 0.7f).toDouble()).toFloat()),
-            w * 0.60f, 0.22f)
+            w * 0.30f, 0.20f)
     }
 }
 
