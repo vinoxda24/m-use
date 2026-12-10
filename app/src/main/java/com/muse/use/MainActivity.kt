@@ -31,9 +31,11 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +44,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -49,11 +54,24 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+private val NeueEinstellung = FontFamily(
+    Font(R.font.neue_thin, FontWeight.Thin),
+    Font(R.font.neue_extra_light, FontWeight.ExtraLight),
+    Font(R.font.neue_light, FontWeight.Light),
+    Font(R.font.neue_regular, FontWeight.Normal),
+    Font(R.font.neue_medium, FontWeight.Medium),
+    Font(R.font.neue_semi_bold, FontWeight.SemiBold),
+    Font(R.font.neue_bold, FontWeight.Bold),
+    Font(R.font.neue_extra_bold, FontWeight.ExtraBold),
+    Font(R.font.neue_black, FontWeight.Black),
+)
 private val Edge = Color.White.copy(alpha = 0.12f)
 private val Badge = Color(0xFF38BDF8)
 private val GlassBrush = Brush.linearGradient(
@@ -67,7 +85,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = Badge)) {
                 Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF000000)) {
-                    LiquidGlassScreen()
+                    CompositionLocalProvider(LocalTextStyle provides TextStyle(fontFamily = NeueEinstellung)) {
+                        LiquidGlassScreen()
+                    }
                 }
             }
         }
@@ -85,7 +105,10 @@ private fun LiquidGlassScreen() {
                 )
             )
     ) {
-        DynamicLightBackground()
+        val transition = rememberInfiniteTransition(label = "salt-glass")
+        val phase by transition.animateFloat(0f, (Math.PI * 2).toFloat(),
+            infiniteRepeatable(tween(18000, easing = LinearEasing), RepeatMode.Restart), label = "phase")
+        DynamicLightBackground(phase)
         var searchOpen by remember { mutableStateOf(false) }
         var query by remember { mutableStateOf("") }
         val searchFocus = remember { FocusRequester() }
@@ -101,7 +124,7 @@ private fun LiquidGlassScreen() {
                 AnimatedVisibility(visible = searchOpen, modifier = Modifier.weight(1f)) {
                     Row(
                         Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(999.dp))
-                            .background(GlassBrush).border(1.dp, Edge, RoundedCornerShape(999.dp))
+                            .saltGlass(phase, 999.dp)
                             .padding(horizontal = 18.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -114,7 +137,7 @@ private fun LiquidGlassScreen() {
                                 onValueChange = { query = it },
                                 modifier = Modifier.fillMaxWidth().focusRequester(searchFocus),
                                 singleLine = true,
-                                textStyle = TextStyle(color = Color.White, fontSize = 15.sp),
+                                textStyle = TextStyle(color = Color.White, fontSize = 15.sp, fontFamily = NeueEinstellung),
                                 cursorBrush = SolidColor(Badge),
                                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search)
                             )
@@ -122,14 +145,14 @@ private fun LiquidGlassScreen() {
                     }
                 }
                 if (searchOpen) Spacer(Modifier.width(12.dp))
-                GlassCircle(
+                GlassCircle(phase,
                     Modifier.clickable {
                         searchOpen = !searchOpen
                         if (!searchOpen) query = ""
                     }
                 ) { Icon(Icons.Filled.Search, "Cari akun", tint = Color.White) }
                 Spacer(Modifier.width(12.dp))
-                GlassCircle { Icon(Icons.Filled.Settings, null, tint = Color.White) }
+                GlassCircle(phase) { Icon(Icons.Filled.Settings, null, tint = Color.White) }
             }
             Spacer(Modifier.height(22.dp))
             Text("Akun", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
@@ -142,7 +165,7 @@ private fun LiquidGlassScreen() {
             )
             val shown = accounts.filter { it.first.contains(query, ignoreCase = true) }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.weight(1f)) {
-                items(shown) { (name, status, color) -> AccountCard(name, status, color) }
+                items(shown) { (name, status, color) -> AccountCard(name, status, color, phase) }
                 item { Spacer(Modifier.height(96.dp)) }
             }
         }
@@ -150,8 +173,7 @@ private fun LiquidGlassScreen() {
         Row(
             Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
                 .padding(horizontal = 24.dp, vertical = 16.dp).fillMaxWidth()
-                .clip(RoundedCornerShape(999.dp)).background(GlassBrush)
-                .border(1.dp, Edge, RoundedCornerShape(999.dp))
+                .saltGlass(phase, 999.dp)
                 .padding(horizontal = 28.dp, vertical = 14.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
@@ -170,16 +192,14 @@ private fun LiquidGlassScreen() {
 }
 
 @Composable
-private fun GlassCircle(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Box(modifier.size(48.dp).clip(CircleShape).background(GlassBrush)
-        .border(1.dp, Edge, CircleShape), contentAlignment = Alignment.Center) { content() }
+private fun GlassCircle(phase: Float, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Box(modifier.size(48.dp).saltGlass(phase, 999.dp), contentAlignment = Alignment.Center) { content() }
 }
 
 @Composable
-private fun AccountCard(name: String, status: String, color: Color) {
+private fun AccountCard(name: String, status: String, color: Color, phase: Float) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(GlassBrush)
-            .border(1.dp, Edge, RoundedCornerShape(16.dp)).padding(18.dp),
+        Modifier.fillMaxWidth().saltGlass(phase, 16.dp).padding(18.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.size(58.dp).clip(CircleShape)
@@ -199,17 +219,7 @@ private fun AccountCard(name: String, status: String, color: Color) {
 
 
 @Composable
-private fun DynamicLightBackground() {
-    val transition = rememberInfiniteTransition(label = "dynamic-light")
-    val phase by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = (Math.PI * 2).toFloat(),
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 18000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "phase"
-    )
+private fun DynamicLightBackground(phase: Float) {
     Canvas(Modifier.fillMaxSize()) {
         fun glow(color: Color, cx: Float, cy: Float, radius: Float, alpha: Float) {
             drawCircle(
@@ -239,4 +249,37 @@ private fun DynamicLightBackground() {
             h * (0.88f + 0.08f * kotlin.math.cos((phase * 0.7f).toDouble()).toFloat()),
             w * 0.60f, 0.22f)
     }
+}
+
+// Glass ala Salt Player: tint transparan + specular pool bergerak mengikuti cahaya
+// dinamis + rim glint di tepi atas + border gradien terang-gelap (refraksi tepi).
+private fun Modifier.saltGlass(phase: Float, radius: androidx.compose.ui.unit.Dp): Modifier {
+    val shape = RoundedCornerShape(radius)
+    val shift = 0.5f + 0.5f * kotlin.math.sin(phase.toDouble()).toFloat()
+    return this
+        .clip(shape)
+        .background(Brush.linearGradient(
+            listOf(Color.White.copy(alpha = 0.11f), Color.White.copy(alpha = 0.04f), Color.White.copy(alpha = 0.02f)),
+            start = Offset(shift * 300f, 0f), end = Offset(300f - shift * 300f, 300f)))
+        .border(1.dp, Brush.linearGradient(
+            listOf(Color.White.copy(alpha = 0.38f), Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.20f))),
+            shape)
+        .drawWithContent {
+            drawContent()
+            val r = radius.toPx().coerceAtMost(size.height / 2f)
+            // Focal specular pool bergerak
+            val cx = size.width * (0.25f + 0.5f * shift)
+            drawRoundRect(
+                brush = Brush.radialGradient(
+                    listOf(Color.White.copy(alpha = 0.16f), Color.Transparent),
+                    center = Offset(cx, 0f), radius = size.width * 0.55f),
+                size = size, cornerRadius = CornerRadius(r, r))
+            // Rim glint tepi atas
+            drawRoundRect(
+                brush = Brush.verticalGradient(
+                    listOf(Color.White.copy(alpha = 0.22f), Color.Transparent),
+                    startY = 0f, endY = size.height * 0.35f),
+                size = Size(size.width, size.height * 0.35f),
+                cornerRadius = CornerRadius(r, r))
+        }
 }
