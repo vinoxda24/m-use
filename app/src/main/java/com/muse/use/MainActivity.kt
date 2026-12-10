@@ -9,6 +9,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -157,10 +165,14 @@ private fun LiquidGlassScreen() {
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                AnimatedVisibility(visible = searchOpen, modifier = Modifier.weight(1f)) {
+                AnimatedVisibility(
+                    visible = searchOpen, modifier = Modifier.weight(1f),
+                    enter = expandHorizontally(tween(300)) + fadeIn(tween(300)),
+                    exit = shrinkHorizontally(tween(250)) + fadeOut(tween(250))
+                ) {
                     Row(
                         Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(999.dp))
-                            .saltGlass(phase, 999.dp)
+                            .liquidGlass(phase, 999.dp)
                             .padding(horizontal = 18.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -181,12 +193,10 @@ private fun LiquidGlassScreen() {
                     }
                 }
                 if (searchOpen) Spacer(Modifier.width(12.dp))
-                GlassCircle(phase,
-                    Modifier.clickable {
-                        searchOpen = !searchOpen
-                        if (!searchOpen) query = ""
-                    }
-                ) { Icon(Icons.Filled.Search, "Cari akun", tint = Color.White) }
+                GlassCircle(phase, onClick = {
+                    searchOpen = !searchOpen
+                    if (!searchOpen) query = ""
+                }) { Icon(Icons.Filled.Search, "Cari akun", tint = Color.White) }
                 Spacer(Modifier.width(12.dp))
                 GlassCircle(phase) { Icon(Icons.Filled.Settings, null, tint = Color.White) }
             }
@@ -209,15 +219,15 @@ private fun LiquidGlassScreen() {
         Row(
             Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
                 .padding(horizontal = 24.dp, vertical = 16.dp).fillMaxWidth()
-                .saltGlass(phase, 999.dp)
+                .liquidGlass(phase, 999.dp)
                 .padding(horizontal = 28.dp, vertical = 14.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(Icons.Filled.Home, null, tint = Badge)
             Icon(Icons.Filled.Person, null, tint = Color.White.copy(alpha = .92f))
-            Box(Modifier.size(46.dp).clip(CircleShape)
-                .background(Brush.linearGradient(listOf(Color(0xFF38BDF8), Color(0xFF818CF8)))),
+            // Tombol utama: glass prominent bertint, ala .glassProminent.
+            Box(Modifier.size(46.dp).liquidGlass(phase, 999.dp, tint = Badge),
                 contentAlignment = Alignment.Center) {
                 Icon(Icons.Filled.Add, null, tint = Color.White)
             }
@@ -228,8 +238,14 @@ private fun LiquidGlassScreen() {
 }
 
 @Composable
-private fun GlassCircle(phase: Float, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Box(modifier.size(48.dp).saltGlass(phase, 999.dp), contentAlignment = Alignment.Center) { content() }
+private fun GlassCircle(phase: Float, onClick: (() -> Unit)? = null, content: @Composable () -> Unit) {
+    // Interactive glass: menyusut + shimmer halus saat ditekan, ala .interactive().
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) 0.92f else 1f, tween(150), label = "glass-press")
+    var modifier = Modifier.size(48.dp).graphicsLayer { scaleX = scale; scaleY = scale }
+    if (onClick != null) modifier = modifier.clickable(interaction, indication = null, onClick = onClick)
+    Box(modifier.liquidGlass(phase, 999.dp, pressed = pressed), contentAlignment = Alignment.Center) { content() }
 }
 
 @Composable
@@ -289,15 +305,25 @@ private fun DynamicLightBackground(phase: Float, lightColors: List<Color>) {
     }
 }
 
-// Glass ala Salt Player: tint transparan + specular pool bergerak mengikuti cahaya
-// dinamis + rim glint di tepi atas + border gradien terang-gelap (refraksi tepi).
-private fun Modifier.saltGlass(phase: Float, radius: androidx.compose.ui.unit.Dp): Modifier {
+// Liquid Glass (skill liquid-glass, prinsip Apple diterjemahkan ke Compose):
+// glass hanya untuk layer navigasi/kontrol (search, settings, bottom bar),
+// tidak pernah untuk konten/list akun. Semua elemen glass berbagi satu phase
+// cahaya yang sama (setara GlassEffectContainer) supaya specular konsisten.
+// Tint transparan + specular pool redup mengikuti cahaya + rim glint tepi atas
+// + border gradien terang-gelap (refraksi tepi).
+private fun Modifier.liquidGlass(
+    phase: Float,
+    radius: androidx.compose.ui.unit.Dp,
+    pressed: Boolean = false,
+    tint: Color? = null,
+): Modifier {
     val shape = RoundedCornerShape(radius)
     val shift = 0.5f + 0.5f * kotlin.math.sin(phase.toDouble()).toFloat()
     return this
         .clip(shape)
         .background(Brush.linearGradient(
-            listOf(Color.Black.copy(alpha = 0.72f), Color.Black.copy(alpha = 0.62f))))
+            if (tint != null) listOf(tint.copy(alpha = 0.55f), tint.copy(alpha = 0.42f))
+            else listOf(Color.Black.copy(alpha = 0.72f), Color.Black.copy(alpha = 0.62f))))
         .background(Brush.linearGradient(
             listOf(Color.White.copy(alpha = 0.07f), Color.White.copy(alpha = 0.03f), Color.White.copy(alpha = 0.015f)),
             start = Offset(shift * 300f, 0f), end = Offset(300f - shift * 300f, 300f)))
@@ -311,13 +337,13 @@ private fun Modifier.saltGlass(phase: Float, radius: androidx.compose.ui.unit.Dp
             val cx = size.width * (0.25f + 0.5f * shift)
             drawRoundRect(
                 brush = Brush.radialGradient(
-                    listOf(Color.White.copy(alpha = 0.06f), Color.Transparent),
+                    listOf(Color.White.copy(alpha = if (pressed) 0.10f else 0.06f), Color.Transparent),
                     center = Offset(cx, 0f), radius = size.width * 0.55f),
                 size = size, cornerRadius = CornerRadius(r, r))
             // Rim glint tepi atas
             drawRoundRect(
                 brush = Brush.verticalGradient(
-                    listOf(Color.White.copy(alpha = 0.09f), Color.Transparent),
+                    listOf(Color.White.copy(alpha = if (pressed) 0.13f else 0.09f), Color.Transparent),
                     startY = 0f, endY = size.height * 0.35f),
                 size = Size(size.width, size.height * 0.35f),
                 cornerRadius = CornerRadius(r, r))
