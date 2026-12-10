@@ -454,21 +454,21 @@ private fun DynamicLightBackground(phase: Float, lightColors: List<Color>) {
         val w = size.width; val h = size.height
         // Glow ungu besar jalan pelan diagonal, seperti cahaya dinamis Salt Player
         glow(lightColors[0],
-            w * (0.72f + 0.28f * kotlin.math.sin(phase.toDouble()).toFloat()),
-            h * (0.22f + 0.18f * kotlin.math.cos(phase.toDouble()).toFloat()),
-            w * 0.26f, 0.07f)
+            w * (0.62f + 0.22f * kotlin.math.sin(phase.toDouble()).toFloat()),
+            h * (0.30f + 0.15f * kotlin.math.cos(phase.toDouble()).toFloat()),
+            w * 0.26f, 0.10f)
         // Glow biru berlawanan arah
         glow(lightColors[1],
-            w * (0.18f + 0.24f * kotlin.math.cos((phase + 2.1f).toDouble()).toFloat()),
-            h * (0.55f + 0.20f * kotlin.math.sin((phase + 2.1f).toDouble()).toFloat()),
-            w * 0.22f, 0.05f)
+            w * (0.32f + 0.20f * kotlin.math.cos((phase + 2.1f).toDouble()).toFloat()),
+            h * (0.55f + 0.16f * kotlin.math.sin((phase + 2.1f).toDouble()).toFloat()),
+            w * 0.22f, 0.07f)
         // Glow violet kecil di bawah. Frekuensi harus bilangan bulat dari phase
         // (1x) supaya posisi di akhir loop (phase=2π) persis sama dengan awal
         // (phase=0) — frekuensi pecahan bikin cahaya lompat saat loop restart.
         glow(lightColors[2],
-            w * (0.55f + 0.30f * kotlin.math.sin((phase + 4.0f).toDouble()).toFloat()),
-            h * (0.88f + 0.08f * kotlin.math.cos((phase + 4.0f).toDouble()).toFloat()),
-            w * 0.18f, 0.04f)
+            w * (0.52f + 0.24f * kotlin.math.sin((phase + 4.0f).toDouble()).toFloat()),
+            h * (0.78f + 0.08f * kotlin.math.cos((phase + 4.0f).toDouble()).toFloat()),
+            w * 0.18f, 0.06f)
     }
 }
 
