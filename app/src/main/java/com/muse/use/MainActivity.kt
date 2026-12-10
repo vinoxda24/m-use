@@ -299,7 +299,7 @@ private fun AccountCard(account: AccountLogin, phase: Float, compact: Boolean = 
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(36.dp).aspectRatio(1f).liquidGlass(phase, 999.dp, tint = account.color),
+            Box(Modifier.size(36.dp).aspectRatio(1f).liquidGlass(phase, 999.dp, tint = account.color, emphasized = true),
                 contentAlignment = Alignment.Center) {
                 Text(account.initials, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
@@ -362,8 +362,8 @@ private fun ContactRow(account: AccountLogin, phase: Float, onClick: () -> Unit)
             .padding(horizontal = 10.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box {
-            Box(Modifier.size(38.dp).aspectRatio(1f).liquidGlass(phase, 999.dp, tint = account.color),
+        Box(Modifier.offset(y = (-3).dp)) {
+            Box(Modifier.size(38.dp).aspectRatio(1f).liquidGlass(phase, 999.dp, tint = account.color, emphasized = true),
                 contentAlignment = Alignment.Center) {
                 Text(account.initials, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
@@ -419,7 +419,7 @@ private fun AccountDetailSheet(account: AccountLogin, phase: Float, onClose: () 
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(52.dp).aspectRatio(1f).liquidGlass(phase, 999.dp, tint = account.color),
+                Box(Modifier.size(52.dp).aspectRatio(1f).liquidGlass(phase, 999.dp, tint = account.color, emphasized = true),
                     contentAlignment = Alignment.Center) {
                     Text(account.initials, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
