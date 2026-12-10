@@ -280,10 +280,12 @@ private fun DynamicLightBackground(phase: Float, lightColors: List<Color>) {
             w * (0.18f + 0.24f * kotlin.math.cos((phase + 2.1f).toDouble()).toFloat()),
             h * (0.55f + 0.20f * kotlin.math.sin((phase + 2.1f).toDouble()).toFloat()),
             w * 0.38f, 0.24f)
-        // Glow violet kecil di bawah
+        // Glow violet kecil di bawah. Frekuensi harus bilangan bulat dari phase
+        // (1x) supaya posisi di akhir loop (phase=2π) persis sama dengan awal
+        // (phase=0) — frekuensi pecahan bikin cahaya lompat saat loop restart.
         glow(lightColors[2],
-            w * (0.55f + 0.30f * kotlin.math.sin((phase * 0.7f + 4.0f).toDouble()).toFloat()),
-            h * (0.88f + 0.08f * kotlin.math.cos((phase * 0.7f).toDouble()).toFloat()),
+            w * (0.55f + 0.30f * kotlin.math.sin((phase + 4.0f).toDouble()).toFloat()),
+            h * (0.88f + 0.08f * kotlin.math.cos((phase + 4.0f).toDouble()).toFloat()),
             w * 0.30f, 0.20f)
     }
 }
