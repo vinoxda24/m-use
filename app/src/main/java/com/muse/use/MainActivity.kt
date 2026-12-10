@@ -30,6 +30,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -317,11 +318,11 @@ private fun AccountCard(account: AccountLogin, phase: Float, compact: Boolean = 
     // Kartu kecil radius 16dp, glass konsisten v0.1.11-15 (base hitam
     // 0.58->0.48, overlay putih tipis, border 0.5dp, specular/rim redup).
     Column(
-        Modifier.fillMaxWidth().liquidGlass(phase, 16.dp).padding(10.dp),
+        Modifier.fillMaxWidth().liquidGlass(phase, 16.dp, emphasized = true).padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(36.dp).clip(RoundedCornerShape(10.dp))
+            Box(Modifier.size(36.dp).aspectRatio(1f).clip(RoundedCornerShape(10.dp))
                 .background(Brush.linearGradient(listOf(account.color, account.color.copy(alpha = .55f))))
                 .border(0.5.dp, Edge, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
                 Text(account.name.take(1), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
@@ -380,10 +381,10 @@ private fun AccountCard(account: AccountLogin, phase: Float, compact: Boolean = 
 private fun AccountRowShort(account: AccountLogin, phase: Float) {
     // Card 4: list pendek 1 kolom.
     Row(
-        Modifier.fillMaxWidth().liquidGlass(phase, 16.dp).padding(horizontal = 12.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().liquidGlass(phase, 16.dp, emphasized = true).padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp))
+        Box(Modifier.size(40.dp).aspectRatio(1f).clip(RoundedCornerShape(10.dp))
             .background(Brush.linearGradient(listOf(account.color, account.color.copy(alpha = .55f))))
             .border(0.5.dp, Edge, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
             Text(account.name.take(1), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
