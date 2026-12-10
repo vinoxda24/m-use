@@ -5,6 +5,13 @@ import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -38,6 +45,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
@@ -77,6 +85,7 @@ private fun LiquidGlassScreen() {
                 )
             )
     ) {
+        DynamicLightBackground()
         var searchOpen by remember { mutableStateOf(false) }
         var query by remember { mutableStateOf("") }
         val searchFocus = remember { FocusRequester() }
@@ -188,3 +197,46 @@ private fun AccountCard(name: String, status: String, color: Color) {
 }
 
 
+
+@Composable
+private fun DynamicLightBackground() {
+    val transition = rememberInfiniteTransition(label = "dynamic-light")
+    val phase by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = (Math.PI * 2).toFloat(),
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 18000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "phase"
+    )
+    Canvas(Modifier.fillMaxSize()) {
+        fun glow(color: Color, cx: Float, cy: Float, radius: Float, alpha: Float) {
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(color.copy(alpha = alpha), color.copy(alpha = alpha * 0.35f), Color.Transparent),
+                    center = Offset(cx, cy),
+                    radius = radius
+                ),
+                radius = radius,
+                center = Offset(cx, cy)
+            )
+        }
+        val w = size.width; val h = size.height
+        // Glow ungu besar jalan pelan diagonal, seperti cahaya dinamis Salt Player
+        glow(Color(0xFF7C3AED),
+            w * (0.72f + 0.28f * kotlin.math.sin(phase.toDouble()).toFloat()),
+            h * (0.22f + 0.18f * kotlin.math.cos(phase.toDouble()).toFloat()),
+            w * 0.85f, 0.34f)
+        // Glow biru berlawanan arah
+        glow(Color(0xFF2563EB),
+            w * (0.18f + 0.24f * kotlin.math.cos((phase + 2.1f).toDouble()).toFloat()),
+            h * (0.55f + 0.20f * kotlin.math.sin((phase + 2.1f).toDouble()).toFloat()),
+            w * 0.75f, 0.26f)
+        // Glow violet kecil di bawah
+        glow(Color(0xFF9333EA),
+            w * (0.55f + 0.30f * kotlin.math.sin((phase * 0.7f + 4.0f).toDouble()).toFloat()),
+            h * (0.88f + 0.08f * kotlin.math.cos((phase * 0.7f).toDouble()).toFloat()),
+            w * 0.60f, 0.22f)
+    }
+}
