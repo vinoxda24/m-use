@@ -187,8 +187,8 @@ private fun GlassCircle(modifier: Modifier = Modifier, content: @Composable () -
 @Composable
 private fun AccountCard(name: String, status: String, color: Color) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(GlassBrush)
-            .border(1.dp, Edge, RoundedCornerShape(28.dp)).padding(18.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(GlassBrush)
+            .border(1.dp, Edge, RoundedCornerShape(16.dp)).padding(18.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.size(58.dp).clip(CircleShape)
