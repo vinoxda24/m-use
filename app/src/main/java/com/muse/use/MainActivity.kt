@@ -1,6 +1,10 @@
 package com.muse.use
 
+import android.app.WallpaperManager
 import android.os.Bundle
+import android.os.Handler
+import android.os.Build
+import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
@@ -35,6 +39,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,6 +48,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
@@ -94,6 +100,38 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+
+// Warna cahaya ngikut wallpaper HP: ambil warna dominan wallpaper sistem
+// (primary/secondary/tertiary), fallback ungu/biru kalau tidak tersedia.
+@Composable
+private fun rememberWallpaperColors(): List<Color> {
+    val context = LocalContext.current
+    val fallback = listOf(Color(0xFF7C3AED), Color(0xFF2563EB), Color(0xFF9333EA))
+    var colors by remember { mutableStateOf(fallback) }
+    DisposableEffect(context) {
+        val wm = WallpaperManager.getInstance(context)
+        fun refresh() {
+            val wc = if (Build.VERSION.SDK_INT >= 27) runCatching {
+                wm.getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
+            }.getOrNull() else null
+            if (wc != null) {
+                colors = listOf(
+                    Color(wc.primaryColor.toArgb()),
+                    wc.secondaryColor?.let { Color(it.toArgb()) } ?: fallback[1],
+                    wc.tertiaryColor?.let { Color(it.toArgb()) } ?: fallback[2],
+                )
+            }
+        }
+        refresh()
+        val listener = WallpaperManager.OnColorsChangedListener { _, which ->
+            if (which and WallpaperManager.FLAG_SYSTEM != 0) refresh()
+        }
+        if (Build.VERSION.SDK_INT >= 27) runCatching { wm.addOnColorsChangedListener(listener, Handler(Looper.getMainLooper())) }
+        onDispose { if (Build.VERSION.SDK_INT >= 27) runCatching { wm.removeOnColorsChangedListener(listener) } }
+    }
+    return colors
+}
+
 @Composable
 private fun LiquidGlassScreen() {
     Box(
@@ -107,7 +145,7 @@ private fun LiquidGlassScreen() {
         val transition = rememberInfiniteTransition(label = "salt-glass")
         val phase by transition.animateFloat(0f, (Math.PI * 2).toFloat(),
             infiniteRepeatable(tween(18000, easing = LinearEasing), RepeatMode.Restart), label = "phase")
-        DynamicLightBackground(phase)
+        DynamicLightBackground(phase, rememberWallpaperColors())
         var searchOpen by remember { mutableStateOf(false) }
         var query by remember { mutableStateOf("") }
         val searchFocus = remember { FocusRequester() }
@@ -218,7 +256,7 @@ private fun AccountCard(name: String, status: String, color: Color, phase: Float
 
 
 @Composable
-private fun DynamicLightBackground(phase: Float) {
+private fun DynamicLightBackground(phase: Float, lightColors: List<Color>) {
     Canvas(Modifier.fillMaxSize()) {
         fun glow(color: Color, cx: Float, cy: Float, radius: Float, alpha: Float) {
             drawCircle(
@@ -233,17 +271,17 @@ private fun DynamicLightBackground(phase: Float) {
         }
         val w = size.width; val h = size.height
         // Glow ungu besar jalan pelan diagonal, seperti cahaya dinamis Salt Player
-        glow(Color(0xFF7C3AED),
+        glow(lightColors[0],
             w * (0.72f + 0.28f * kotlin.math.sin(phase.toDouble()).toFloat()),
             h * (0.22f + 0.18f * kotlin.math.cos(phase.toDouble()).toFloat()),
             w * 0.85f, 0.34f)
         // Glow biru berlawanan arah
-        glow(Color(0xFF2563EB),
+        glow(lightColors[1],
             w * (0.18f + 0.24f * kotlin.math.cos((phase + 2.1f).toDouble()).toFloat()),
             h * (0.55f + 0.20f * kotlin.math.sin((phase + 2.1f).toDouble()).toFloat()),
             w * 0.75f, 0.26f)
         // Glow violet kecil di bawah
-        glow(Color(0xFF9333EA),
+        glow(lightColors[2],
             w * (0.55f + 0.30f * kotlin.math.sin((phase * 0.7f + 4.0f).toDouble()).toFloat()),
             h * (0.88f + 0.08f * kotlin.math.cos((phase * 0.7f).toDouble()).toFloat()),
             w * 0.60f, 0.22f)
