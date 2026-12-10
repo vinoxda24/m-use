@@ -57,6 +57,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
@@ -89,7 +90,7 @@ private val NeueEinstellung = FontFamily(
 private val Edge = Color.White.copy(alpha = 0.12f)
 private val Badge = Color(0xFF38BDF8)
 private val GlassBrush = Brush.linearGradient(
-    listOf(Color.White.copy(alpha = 0.035f), Color.White.copy(alpha = 0.015f))
+    listOf(Color.White.copy(alpha = 0.018f), Color.White.copy(alpha = 0.008f))
 )
 
 class MainActivity : ComponentActivity() {
@@ -272,7 +273,7 @@ private fun AccountCard(name: String, status: String, color: Color, phase: Float
 
 @Composable
 private fun DynamicLightBackground(phase: Float, lightColors: List<Color>) {
-    Canvas(Modifier.fillMaxSize()) {
+    Canvas(Modifier.fillMaxSize().blur(36.dp)) {
         fun glow(color: Color, cx: Float, cy: Float, radius: Float, alpha: Float) {
             drawCircle(
                 brush = Brush.radialGradient(
@@ -323,12 +324,12 @@ private fun Modifier.liquidGlass(
         .clip(shape)
         .background(Brush.linearGradient(
             if (tint != null) listOf(tint.copy(alpha = 0.55f), tint.copy(alpha = 0.42f))
-            else listOf(Color.Black.copy(alpha = 0.72f), Color.Black.copy(alpha = 0.62f))))
+            else listOf(Color.Black.copy(alpha = 0.58f), Color.Black.copy(alpha = 0.48f))))
         .background(Brush.linearGradient(
-            listOf(Color.White.copy(alpha = 0.035f), Color.White.copy(alpha = 0.015f), Color.White.copy(alpha = 0.008f)),
+            listOf(Color.White.copy(alpha = 0.018f), Color.White.copy(alpha = 0.008f), Color.White.copy(alpha = 0.004f)),
             start = Offset(shift * 300f, 0f), end = Offset(300f - shift * 300f, 300f)))
-        .border(1.dp, Brush.linearGradient(
-            listOf(Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.03f), Color.White.copy(alpha = 0.06f))),
+        .border(0.5.dp, Brush.linearGradient(
+            listOf(Color.White.copy(alpha = 0.06f), Color.White.copy(alpha = 0.02f), Color.White.copy(alpha = 0.04f))),
             shape)
         .drawWithContent {
             drawContent()
@@ -337,13 +338,13 @@ private fun Modifier.liquidGlass(
             val cx = size.width * (0.25f + 0.5f * shift)
             drawRoundRect(
                 brush = Brush.radialGradient(
-                    listOf(Color.White.copy(alpha = if (pressed) 0.05f else 0.03f), Color.Transparent),
+                    listOf(Color.White.copy(alpha = if (pressed) 0.03f else 0.015f), Color.Transparent),
                     center = Offset(cx, 0f), radius = size.width * 0.55f),
                 size = size, cornerRadius = CornerRadius(r, r))
             // Rim glint tepi atas
             drawRoundRect(
                 brush = Brush.verticalGradient(
-                    listOf(Color.White.copy(alpha = if (pressed) 0.07f else 0.045f), Color.Transparent),
+                    listOf(Color.White.copy(alpha = if (pressed) 0.04f else 0.025f), Color.Transparent),
                     startY = 0f, endY = size.height * 0.35f),
                 size = Size(size.width, size.height * 0.35f),
                 cornerRadius = CornerRadius(r, r))
