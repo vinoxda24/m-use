@@ -16,7 +16,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
@@ -96,26 +95,13 @@ private fun LiquidGlassScreen() {
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                GlassCircle(
-                    Modifier.clickable {
-                        searchOpen = !searchOpen
-                        if (!searchOpen) query = ""
-                    }
-                ) { Icon(Icons.Filled.Search, "Cari akun", tint = Color.White) }
-                Spacer(Modifier.width(12.dp))
-                GlassCircle { Icon(Icons.Filled.Settings, null, tint = Color.White) }
-            }
-            AnimatedVisibility(visible = searchOpen) {
-                Column {
-                    Spacer(Modifier.height(16.dp))
+                AnimatedVisibility(visible = searchOpen, modifier = Modifier.weight(1f)) {
                     Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(999.dp))
+                        Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(999.dp))
                             .background(GlassBrush).border(1.dp, Edge, RoundedCornerShape(999.dp))
-                            .padding(horizontal = 18.dp, vertical = 14.dp),
+                            .padding(horizontal = 18.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Filled.Search, null, tint = Color.White.copy(alpha = .7f))
-                        Spacer(Modifier.width(10.dp))
                         Box(Modifier.weight(1f)) {
                             if (query.isEmpty()) {
                                 Text("Cari akun…", color = Color.White.copy(alpha = .55f), fontSize = 15.sp)
@@ -130,13 +116,17 @@ private fun LiquidGlassScreen() {
                                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search)
                             )
                         }
-                        Icon(
-                            Icons.Filled.Close, "Tutup pencarian",
-                            tint = Color.White.copy(alpha = .7f),
-                            modifier = Modifier.clickable { searchOpen = false; query = "" }
-                        )
                     }
                 }
+                if (searchOpen) Spacer(Modifier.width(12.dp))
+                GlassCircle(
+                    Modifier.clickable {
+                        searchOpen = !searchOpen
+                        if (!searchOpen) query = ""
+                    }
+                ) { Icon(Icons.Filled.Search, "Cari akun", tint = Color.White) }
+                Spacer(Modifier.width(12.dp))
+                GlassCircle { Icon(Icons.Filled.Settings, null, tint = Color.White) }
             }
             Spacer(Modifier.height(22.dp))
             Text("Akun", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
