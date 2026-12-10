@@ -89,7 +89,7 @@ private val NeueEinstellung = FontFamily(
 private val Edge = Color.White.copy(alpha = 0.12f)
 private val Badge = Color(0xFF38BDF8)
 private val GlassBrush = Brush.linearGradient(
-    listOf(Color.White.copy(alpha = 0.07f), Color.White.copy(alpha = 0.03f))
+    listOf(Color.White.copy(alpha = 0.035f), Color.White.copy(alpha = 0.015f))
 )
 
 class MainActivity : ComponentActivity() {
@@ -289,19 +289,19 @@ private fun DynamicLightBackground(phase: Float, lightColors: List<Color>) {
         glow(lightColors[0],
             w * (0.72f + 0.28f * kotlin.math.sin(phase.toDouble()).toFloat()),
             h * (0.22f + 0.18f * kotlin.math.cos(phase.toDouble()).toFloat()),
-            w * 0.26f, 0.14f)
+            w * 0.26f, 0.07f)
         // Glow biru berlawanan arah
         glow(lightColors[1],
             w * (0.18f + 0.24f * kotlin.math.cos((phase + 2.1f).toDouble()).toFloat()),
             h * (0.55f + 0.20f * kotlin.math.sin((phase + 2.1f).toDouble()).toFloat()),
-            w * 0.22f, 0.10f)
+            w * 0.22f, 0.05f)
         // Glow violet kecil di bawah. Frekuensi harus bilangan bulat dari phase
         // (1x) supaya posisi di akhir loop (phase=2π) persis sama dengan awal
         // (phase=0) — frekuensi pecahan bikin cahaya lompat saat loop restart.
         glow(lightColors[2],
             w * (0.55f + 0.30f * kotlin.math.sin((phase + 4.0f).toDouble()).toFloat()),
             h * (0.88f + 0.08f * kotlin.math.cos((phase + 4.0f).toDouble()).toFloat()),
-            w * 0.18f, 0.08f)
+            w * 0.18f, 0.04f)
     }
 }
 
@@ -325,10 +325,10 @@ private fun Modifier.liquidGlass(
             if (tint != null) listOf(tint.copy(alpha = 0.55f), tint.copy(alpha = 0.42f))
             else listOf(Color.Black.copy(alpha = 0.72f), Color.Black.copy(alpha = 0.62f))))
         .background(Brush.linearGradient(
-            listOf(Color.White.copy(alpha = 0.07f), Color.White.copy(alpha = 0.03f), Color.White.copy(alpha = 0.015f)),
+            listOf(Color.White.copy(alpha = 0.035f), Color.White.copy(alpha = 0.015f), Color.White.copy(alpha = 0.008f)),
             start = Offset(shift * 300f, 0f), end = Offset(300f - shift * 300f, 300f)))
         .border(1.dp, Brush.linearGradient(
-            listOf(Color.White.copy(alpha = 0.18f), Color.White.copy(alpha = 0.05f), Color.White.copy(alpha = 0.10f))),
+            listOf(Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.03f), Color.White.copy(alpha = 0.06f))),
             shape)
         .drawWithContent {
             drawContent()
@@ -337,13 +337,13 @@ private fun Modifier.liquidGlass(
             val cx = size.width * (0.25f + 0.5f * shift)
             drawRoundRect(
                 brush = Brush.radialGradient(
-                    listOf(Color.White.copy(alpha = if (pressed) 0.10f else 0.06f), Color.Transparent),
+                    listOf(Color.White.copy(alpha = if (pressed) 0.05f else 0.03f), Color.Transparent),
                     center = Offset(cx, 0f), radius = size.width * 0.55f),
                 size = size, cornerRadius = CornerRadius(r, r))
             // Rim glint tepi atas
             drawRoundRect(
                 brush = Brush.verticalGradient(
-                    listOf(Color.White.copy(alpha = if (pressed) 0.13f else 0.09f), Color.Transparent),
+                    listOf(Color.White.copy(alpha = if (pressed) 0.07f else 0.045f), Color.Transparent),
                     startY = 0f, endY = size.height * 0.35f),
                 size = Size(size.width, size.height * 0.35f),
                 cornerRadius = CornerRadius(r, r))
