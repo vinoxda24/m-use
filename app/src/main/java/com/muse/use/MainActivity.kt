@@ -30,13 +30,16 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -204,16 +207,35 @@ private fun LiquidGlassScreen() {
             Spacer(Modifier.height(22.dp))
             Text("Akun", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(12.dp))
+            // List kontak login: model tumpuk kecil 2 kolom, rincian akun
+            // seperti screenshot Bos (nama, muse.ai, sesi/cookie, kuota
+            // Weekly & Additional, sync, dibuka, durasi, terakhir, Buka).
             val accounts = listOf(
-                Triple("NFD", "Aktif sekarang", Color(0xFF0EA5E9)),
-                Triple("Blackxda", "Siap dipakai", Color(0xFFF59E0B)),
-                Triple("Eosxda", "Siap dipakai", Color(0xFF2DD4BF)),
-                Triple("Rocky", "Siap dipakai", Color(0xFF818CF8)),
+                AccountLogin("NFD", Color(0xFF0EA5E9), weekly = 100, additional = 0,
+                    sync = "Sync 10 Des, 16:05", opened = "10x dibuka", duration = "2m",
+                    lastOpened = "10-12-2026, 16:05"),
+                AccountLogin("Fer do", Color(0xFFB7A6F2), weekly = 58, additional = 0,
+                    sync = "Sync 10 Des, 17:50", opened = "34x dibuka", duration = "28m",
+                    lastOpened = "10-12-2026, 17:50"),
+                AccountLogin("Blackxda", Color(0xFFF59E0B), weekly = 42, additional = 0,
+                    sync = "Sync 10 Des, 17:12", opened = "18x dibuka", duration = "14m",
+                    lastOpened = "10-12-2026, 17:12"),
+                AccountLogin("Eosxda", Color(0xFF2DD4BF), weekly = 91, additional = 12,
+                    sync = "Sync 10 Des, 16:48", opened = "22x dibuka", duration = "19m",
+                    lastOpened = "10-12-2026, 16:48"),
+                AccountLogin("Rocky", Color(0xFF818CF8), weekly = 27, additional = 0,
+                    sync = "Sync 10 Des, 15:30", opened = "7x dibuka", duration = "5m",
+                    lastOpened = "10-12-2026, 15:30"),
             )
-            val shown = accounts.filter { it.first.contains(query, ignoreCase = true) }
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.weight(1f)) {
-                items(shown) { (name, status, color) -> AccountCard(name, status, color, phase) }
-                item { Spacer(Modifier.height(96.dp)) }
+            val shown = accounts.filter { it.name.contains(query, ignoreCase = true) }
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(bottom = 96.dp),
+                modifier = Modifier.weight(1f)
+            ) {
+                items(shown) { account -> AccountCard(account, phase) }
             }
         }
 
@@ -249,26 +271,101 @@ private fun GlassCircle(phase: Float, onClick: (() -> Unit)? = null, size: andro
     Box(modifier.liquidGlass(phase, 999.dp, pressed = pressed, emphasized = true), contentAlignment = Alignment.Center) { content() }
 }
 
+private data class AccountLogin(
+    val name: String,
+    val color: Color,
+    val weekly: Int,
+    val additional: Int,
+    val sync: String,
+    val opened: String,
+    val duration: String,
+    val lastOpened: String,
+)
+
 @Composable
-private fun AccountCard(name: String, status: String, color: Color, phase: Float) {
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
+private fun AccountCard(account: AccountLogin, phase: Float) {
+    // Kartu kecil radius 16dp, glass konsisten v0.1.11-15 (base hitam
+    // 0.58->0.48, overlay putih tipis, border 0.5dp, specular/rim redup).
+    Column(
+        Modifier.fillMaxWidth().liquidGlass(phase, 16.dp).padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Box(Modifier.size(58.dp).clip(CircleShape)
-            .background(Brush.linearGradient(listOf(color, color.copy(alpha = .55f))))
-            .border(1.dp, Edge, CircleShape), contentAlignment = Alignment.Center) {
-            Text(name.take(1), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(36.dp).clip(RoundedCornerShape(10.dp))
+                .background(Brush.linearGradient(listOf(account.color, account.color.copy(alpha = .55f))))
+                .border(0.5.dp, Edge, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+                Text(account.name.take(1), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.width(8.dp))
+            Text(account.name, color = Color.White, fontSize = 15.sp,
+                fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1)
+            Icon(Icons.Filled.MoreVert, null, tint = Color.White, modifier = Modifier.size(18.dp))
         }
-        Spacer(Modifier.width(16.dp))
-        Column(Modifier.weight(1f)) {
-            Text(name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-            Text(status, color = Color.White.copy(alpha = .80f), fontSize = 13.sp)
+        Text("muse.ai", color = Color.White.copy(alpha = .72f), fontSize = 11.sp)
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            StatusChip("● Sesi Aktif")
+            StatusChip("Cookie Tersimpan")
         }
-        Box(Modifier.size(10.dp).clip(CircleShape).background(Badge))
+        // Kotak kuota token
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                .background(Color.Black.copy(alpha = 0.35f))
+                .border(0.5.dp, Color.White.copy(alpha = 0.06f), RoundedCornerShape(12.dp))
+                .padding(8.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Text("Kuota Token", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(account.sync, color = Color.White.copy(alpha = .72f), fontSize = 10.sp)
+            QuotaBar("Weekly", account.weekly)
+            QuotaBar("Additional", account.additional)
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(account.opened, color = Color.White, fontSize = 10.sp, maxLines = 1, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.width(4.dp))
+                    Icon(Icons.Filled.Schedule, null, tint = Color.White.copy(alpha = .72f),
+                        modifier = Modifier.size(12.dp))
+                    Spacer(Modifier.width(2.dp))
+                    Text(account.duration, color = Color.White.copy(alpha = .80f), fontSize = 10.sp, maxLines = 1)
+                }
+                Text(account.lastOpened, color = Color.White.copy(alpha = .72f), fontSize = 9.sp, maxLines = 1)
+            }
+            Box(Modifier.liquidGlass(phase, 999.dp, tint = Color(0xFFB7A6F2))
+                .padding(horizontal = 14.dp, vertical = 7.dp), contentAlignment = Alignment.Center) {
+                Text("Buka", color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            }
+        }
     }
 }
 
+@Composable
+private fun StatusChip(text: String) {
+    Box(Modifier.clip(RoundedCornerShape(999.dp))
+        .background(Color.White.copy(alpha = 0.08f))
+        .padding(horizontal = 6.dp, vertical = 3.dp)) {
+        Text(text, color = Color.White.copy(alpha = .88f), fontSize = 8.sp, maxLines = 1)
+    }
+}
+
+@Composable
+private fun QuotaBar(label: String, percent: Int) {
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(label, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            Text("$percent% used", color = Color.White.copy(alpha = .80f), fontSize = 10.sp)
+        }
+        Box(Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(999.dp))
+            .background(Color.White.copy(alpha = 0.08f))) {
+            if (percent > 0) {
+                Box(Modifier.fillMaxWidth(percent.coerceIn(0, 100) / 100f).fillMaxHeight()
+                    .clip(RoundedCornerShape(999.dp))
+                    // Merah kalau >=90%, selain itu lavender seperti screenshot.
+                    .background(if (percent >= 90) Color(0xFFF43F5E) else Color(0xFFB7A6F2)))
+            }
+        }
+    }
+}
 
 
 @Composable
@@ -308,7 +405,7 @@ private fun DynamicLightBackground(phase: Float, lightColors: List<Color>) {
 
 // Liquid Glass (skill liquid-glass, prinsip Apple diterjemahkan ke Compose):
 // glass hanya untuk layer navigasi/kontrol (search, settings, bottom bar),
-// tidak pernah untuk konten/list akun. Semua elemen glass berbagi satu phase
+// kartu rincian akun kecil radius 16dp memakai glass yang sama. Semua elemen glass berbagi satu phase
 // cahaya yang sama (setara GlassEffectContainer) supaya specular konsisten.
 // Tint transparan + specular pool redup mengikuti cahaya + rim glint tepi atas
 // + border gradien terang-gelap (refraksi tepi).
