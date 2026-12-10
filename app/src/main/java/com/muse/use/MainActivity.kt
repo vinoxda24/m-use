@@ -5,6 +5,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import kotlin.math.cos
+import kotlin.math.sin
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -200,9 +208,23 @@ private fun AccountCard(name: String, status: String, color: Color) {
 
 @Composable
 private fun GlassBubble3D() {
+    val transition = rememberInfiniteTransition(label = "bubble-float")
+    val phase by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = (2 * Math.PI).toFloat(),
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 12000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "bubble-phase"
+    )
     Canvas(Modifier.fillMaxSize()) {
-        val center = Offset(size.width * 0.52f, size.height * 0.38f)
-        val radius = size.minDimension * 0.62f
+        // Small bubble drifting slowly in the empty area below the accounts,
+        // so it never covers the account cards.
+        val driftX = sin(phase) * size.minDimension * 0.045f
+        val driftY = cos(phase) * size.minDimension * 0.060f
+        val center = Offset(size.width * 0.72f + driftX, size.height * 0.73f + driftY)
+        val radius = size.minDimension * 0.20f
         // Soft blue halo
         drawCircle(
             brush = Brush.radialGradient(
@@ -251,9 +273,9 @@ private fun GlassBubble3D() {
         )
         // Small secondary bubbles
         listOf(
-            Triple(size.width * .14f, size.height * .72f, 34f),
-            Triple(size.width * .88f, size.height * .66f, 24f),
-            Triple(size.width * .80f, size.height * .16f, 18f)
+            Triple(size.width * .14f + cos(phase) * 14f, size.height * .72f + sin(phase) * 18f, 34f),
+            Triple(size.width * .88f + sin(phase + 2f) * 10f, size.height * .60f + cos(phase + 2f) * 14f, 24f),
+            Triple(size.width * .16f + sin(phase + 4f) * 8f, size.height * .16f + cos(phase + 4f) * 12f, 18f)
         ).forEach { (x, y, r) ->
             drawCircle(color = Color.White.copy(alpha = .35f), radius = r, center = Offset(x, y), style = Stroke(width = 2f))
             drawArc(color = Color.White.copy(alpha = .8f), startAngle = 200f, sweepAngle = 60f, useCenter = false,
